@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "saree",
+  // Custom entry: OpenNext's fetch handler + a Cron Trigger that releases expired stock holds.
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-11-19",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "7152a3a2b06340e4b62adc21b3b26a72" }],
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "643d5d75dbd04b40bb196f6d14798bc8" },
+    { "binding": "MEDIA", "id": "ff545156f5bb411ba0c7b1f9e340c6fb" }
+  ],
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "bunon-tag-cache", "database_id": "9acf2a26-0b4e-4db9-a1f1-4f5cc2d53996" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "saree" }],
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "vars": {
+    "PAYMENTS_MODE": "test",
+    "STORAGE_DRIVER": "kv",
+    "SSLCOMMERZ_SANDBOX": "true"
+  }
+}

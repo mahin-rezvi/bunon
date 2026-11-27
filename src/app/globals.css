@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens ─────────────────────────
+   Neutral storefront: Cool white #F7F8FA · Burgundy #541C30 · Antique gold #B48D5A · Ink #28221F · Sage #8B9B7A
+   Gold and sage are decorative on light surfaces (contrast < 4.5:1); text uses the *-text variants. */
+@theme {
+  --color-ivory: #f7f8fa;
+  --color-ivory-deep: #edf0f3;
+  --color-paper: #ffffff;
+  --color-burgundy: #541c30;
+  --color-burgundy-deep: #3d1422;
+  --color-burgundy-soft: #7a3a50;
+  --color-gold: #b48d5a;
+  --color-gold-text: #70532f;
+  --color-ink: #28221f;
+  --color-ink-soft: #5c524b;
+  --color-sage: #8b9b7a;
+  --color-sage-text: #4f5d44;
+  --color-line: #dce1e7;
+  --color-line-strong: #bec6cf;
+  --color-danger: #9f1f2a;
+  --color-success: #3c6537;
+
+  --font-display: var(--font-cormorant), var(--font-bengali), Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-bengali), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-display: clamp(2.4rem, 1.5rem + 4vw, 5rem);
+  --text-display--line-height: 1.02;
+  --text-title: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  --text-title--line-height: 1.1;
+  --text-subtitle: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --text-subtitle--line-height: 1.25;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+
+  --ease-silk: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --shadow-lift: 0 18px 40px -24px rgb(40 34 31 / 0.35);
+
+  --animate-fade-up: fade-up 0.7s var(--ease-silk) both;
+  --animate-drawer-in: drawer-in 0.32s var(--ease-silk) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  /* Bangla script needs a little more line-height and slightly larger size to stay legible. */
+  html[lang^="bn"] body {
+    line-height: 1.75;
+    font-size: 1.0625rem;
+  }
+  html[lang^="bn"] .font-display {
+    font-family: var(--font-bengali), var(--font-cormorant), serif;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  ::selection {
+    background: var(--color-burgundy);
+    color: var(--color-ivory);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-burgundy);
+    outline-offset: 3px;
+  }
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 1rem; /* prevents iOS zoom-on-focus */
+  }
+  img {
+    color: transparent; /* hide alt text flash while loading */
+  }
+  dialog::backdrop {
+    background: rgb(40 34 31 / 0.45);
+  }
+}
+
+
+/* Buttons are declared as utilities so variants can @apply the base and use modifiers (hover:, disabled:). */
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm font-medium tracking-wide transition-[background-color,color,border-color,transform] duration-200 ease-(--ease-silk) select-none disabled:cursor-not-allowed disabled:opacity-55 active:scale-[0.98];
+}
+@utility btn-primary {
+  @apply btn bg-burgundy text-ivory hover:bg-burgundy-deep;
+}
+@utility btn-secondary {
+  @apply btn border border-ink/80 text-ink hover:bg-ink hover:text-ivory;
+}
+@utility btn-ghost {
+  @apply btn px-3 text-ink hover:bg-ink/5;
+}
+
+/* ───────────────────────── Components ───────────────────────── */
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-10;
+  }
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.22em] text-gold-text;
+  }
+  /* Letter-spacing breaks the visual flow of Bangla conjuncts. */
+  html[lang^="bn"] .tracking-wide {
+    letter-spacing: 0;
+  }
+  html[lang^="bn"] .eyebrow {
+    @apply tracking-normal text-sm normal-case;
+  }
+  .link-underline {
+    @apply underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:decoration-burgundy;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-xs border border-line-strong bg-paper px-3.5 py-2.5 text-ink placeholder:text-ink-soft/70 transition-colors focus:border-burgundy focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-burgundy aria-[invalid=true]:border-danger;
+  }
+  .field-error {
+    @apply mt-1.5 text-sm text-danger;
+  }
+  .hairline {
+    @apply border-line;
+  }
+  .card-surface {
+    @apply bg-paper border border-line;
+  }
+  .prose-saree p {
+    @apply mb-4 text-ink-soft;
+  }
+  .prose-saree h2 {
+    @apply mt-10 mb-3 font-display text-2xl text-ink;
+  }
+}
+
+/* Woven separator: a hairline with a small Jamdani-style diamond. */
+.woven-rule {
+  height: 14px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 1l6 6-6 6-6-6z' fill='none' stroke='%23C49B65' stroke-width='1.2'/%3E%3Cpath d='M7 4.5l2.5 2.5L7 9.5 4.5 7z' fill='%23C49B65'/%3E%3C/svg%3E")
+      center / 14px no-repeat,
+    linear-gradient(var(--color-line-strong), var(--color-line-strong)) center / 100% 1px no-repeat;
+}
+
+/* Subtle woven texture for editorial panels (pure CSS, no image request). */
+.texture-weave {
+  background-color: var(--color-ivory-deep);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(84 28 48 / 0.035) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(84 28 48 / 0.03) 0 1px, transparent 1px 5px);
+}
+
+.texture-weave-dark {
+  background-color: var(--color-burgundy);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(196 155 101 / 0.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(196 155 101 / 0.05) 0 1px, transparent 1px 5px);
+}
+
+/* ───────────────────────── Motion ─────────────────────────
+   Scroll reveals use CSS scroll-driven animations: zero JavaScript, compositor-only,
+   and they simply don't run in browsers without support or with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+  .hero-layer {
+    transform: translate3d(calc(var(--px, 0) * var(--depth, 0) * 1px), calc(var(--py, 0) * var(--depth, 0) * 1px), 0);
+    transition: transform 0.6s var(--ease-silk);
+    will-change: transform;
+  }
+  .card-media img {
+    transition: transform 0.9s var(--ease-silk), opacity 0.5s var(--ease-silk);
+  }
+  @media (hover: hover) {
+    .group:hover .card-media img:first-child {
+      transform: scale(1.035);
+    }
+    .group:hover .card-media img.hover-swap {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Content-visibility lets the browser skip rendering below-the-fold home sections. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

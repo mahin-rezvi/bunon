@@ -1,0 +1,14 @@
+import { chromium, devices } from "@playwright/test";
+const b = await chromium.launch();
+const ctx = await b.newContext({ ...(devices["Moto G4"] ?? devices["Pixel 5"]) });
+const page = await ctx.newPage();
+const cdp = await ctx.newCDPSession(page);
+await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+await page.addInitScript(() => { window.__lcpEl = null; new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__lcp = e.startTime; window.__lcpEl = e.element?.tagName + " " + (e.url || "").split("/").slice(-2).join("/"); })).observe({ type: "largest-contentful-paint", buffered: true }); });
+await page.goto(process.argv[2], { waitUntil: "networkidle" });
+await page.waitForTimeout(1000);
+const r = await page.evaluate(() => ({ lcp: window.__lcp, el: window.__lcpEl, res: performance.getEntriesByType("resource").map((e) => ({ n: e.name.replace(location.origin, "").slice(0, 70), s: Math.round(e.startTime), d: Math.round(e.duration), kb: Math.round(e.transferSize / 1024), t: e.initiatorType })) }));
+console.log("LCP", Math.round(r.lcp), r.el);
+for (const x of r.res.sort((a, b) => a.s - b.s)) console.log(String(x.s).padStart(5), String(x.d).padStart(5), String(x.kb).padStart(4) + "KB", x.t.padEnd(8), x.n);
+await b.close();

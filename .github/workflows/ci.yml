@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bunon
+          POSTGRES_PASSWORD: bunon
+          POSTGRES_DB: bunon
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bunon" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://bunon:bunon@localhost:5432/bunon?schema=public
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      NEXT_PUBLIC_DEMO_MODE: "true"
+      SESSION_SECRET: ci-only-session-secret-0123456789abcdef0123456789
+      CRON_SECRET: ci-only-cron-secret-0123
+      PAYMENTS_MODE: test
+      TEST_GATEWAY_SECRET: ci-only-test-gateway-secret-0123456789abcdef
+      ADMIN_EMAIL: admin@bunon.test
+      ADMIN_PASSWORD: ChangeMe-Admin-2026!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test # unit + DB integration (concurrency) tests
+      - run: npm run images:demo
+      - run: npm run db:seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e # checkout journeys, admin authz, axe WCAG 2.2 AA
+      - name: Performance budget (fails on regression)
+        run: |
+          npm run start &
+          npx wait-on http://localhost:3100/en
+          npm run perf:budget
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results
